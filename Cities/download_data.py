@@ -1,4 +1,4 @@
-import os, requests, json, time
+import os, sys, requests, json, time
 from dotenv import load_dotenv
 
 """
@@ -13,15 +13,18 @@ load_dotenv()
 api_key = os.getenv("WEATHER_API_KEY")
 
 if not api_key:
-    print("Error: API key not found")
+    print("Error: API key not found. Add WEATHER_API_KEY to your .env file.")
+    sys.exit(1)
 
-# set output folder
-output_folder = "cities_weather_json"
+# paths relative to this script, so it works from any folder
+BASE_DIR = os.path.dirname(os.path.abspath(__file__)) #script folder
+input_file = os.path.join(BASE_DIR, "cities_data.csv")
+output_folder = os.path.join(BASE_DIR, "cities_json")
 os.makedirs(output_folder, exist_ok=True)
 
-# append cities from cities.csv
+# append cities from cities_data.csv
 cities = []
-with open("cities.csv", "r", encoding="utf-8") as file:
+with open(input_file, "r", encoding="utf-8") as file:
     for city in file:
         cities.append(f"{city.strip().capitalize()}")
 
@@ -33,7 +36,7 @@ for city in cities:
     url = f"https://api.weatherapi.com/v1/current.json?key={api_key}&q={query_city}"
 
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=10)
         response.raise_for_status()
         data = response.json()
 
