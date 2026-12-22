@@ -1,4 +1,4 @@
-import json, os, argparse, logging
+import json, os, sys, argparse, logging
 import pandas as pd
 
 """ Create processed_weather.csv and weather_summary.json on the terminal:
@@ -15,14 +15,20 @@ class WeatherPipeline:
     def load_data(self):
         data = [] # Current weather data of all cities in the folder
 
-        # Open each file in the folder and append the data to the list
+        # Open each JSON file in the folder and append the data to the list
         try:
             for filename in os.listdir(self.input_folder):
+                if not filename.endswith(".json"):
+                    continue # ignore files that are not JSON
+
                 file_path = os.path.join(self.input_folder, filename)
 
-                with open(file_path, "r") as file:
-                    file_data = json.load(file)
-                    data.append(file_data)
+                try:
+                    with open(file_path, "r", encoding="utf-8") as file:
+                        data.append(json.load(file))
+                except json.JSONDecodeError:
+                    logging.warning(f"Skipping invalid JSON file: {filename}")
+
             logging.info(f"Loaded {len(data)} files.")
             return data
         except FileNotFoundError:
@@ -79,8 +85,11 @@ if __name__ == "__main__":
 
     pipeline = WeatherPipeline(args.input)
     raw_data = pipeline.load_data()
+
+    # stop if no data was loaded (e.g. empty or missing folder)
+    if not raw_data:
+        logging.error("No data loaded. Stopping pipeline.")
+        sys.exit(1)
+
     clean_df = pipeline.process_data(raw_data)
     pipeline.save_results(clean_df)
-
-
-
