@@ -1,7 +1,7 @@
 import sys
 import os
 
-# This ensures that test_api.py finds the correct file
+# add the project folder to the path, so the import works
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from fastapi.testclient import TestClient
@@ -20,6 +20,7 @@ def test_get_single_city():
     assert response.json()["city"] == "Zurich"
 
 def test_city_not_found():
+    # this city does not exist in the data
     response = client.get("/cities/atlantis")
     assert response.status_code == 404
 
