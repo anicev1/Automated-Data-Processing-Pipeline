@@ -1,18 +1,18 @@
 import sys
 import os
 
-# This ensures that test_pipeline.py finds the correct file
+# add the project folder to the path, so the import works
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from Pipeline.pipeline import WeatherPipeline
 
 def test_pipeline_initialization():
-
-    # Test if the class stores the folder path correctly:
+    # the class should store the folder path
     pipeline = WeatherPipeline("test_folder")
     assert pipeline.input_folder == "test_folder"
 
 def test_process_data_sorting():
+    # Milan is warmer than Auckland, so it should be first after sorting
     pipeline = WeatherPipeline("test_folder")
 
     data = [
@@ -28,6 +28,5 @@ def test_process_data_sorting():
 
     df = pipeline.process_data(data)
 
-    assert df.iloc[0]["city"] == "Milan" # Hottest city in data
-
+    assert df.iloc[0]["city"] == "Milan"
     assert "temperature_c" in df.columns

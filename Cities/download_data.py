@@ -17,12 +17,12 @@ if not api_key:
     sys.exit(1)
 
 # paths relative to this script, so it works from any folder
-BASE_DIR = os.path.dirname(os.path.abspath(__file__)) #script folder
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 input_file = os.path.join(BASE_DIR, "cities_data.csv")
 output_folder = os.path.join(BASE_DIR, "cities_json")
 os.makedirs(output_folder, exist_ok=True)
 
-# append cities from cities_data.csv
+# read all cities from cities_data.csv
 cities = []
 with open(input_file, "r", encoding="utf-8") as file:
     for city in file:
@@ -40,7 +40,7 @@ for city in cities:
         response.raise_for_status()
         data = response.json()
 
-        file_path = os.path.join(output_folder, f"{city}.json") # name and location of the city
+        file_path = os.path.join(output_folder, f"{city}.json") # e.g. cities_json/Zurich.json
         with open(file_path, "w", encoding="utf-8") as json_file:
             json.dump(data, json_file, indent=4)
 
@@ -49,6 +49,6 @@ for city in cities:
     except requests.exceptions.RequestException as e:
         print(f"Failed to get data for {city}: {e}")
 
-    time.sleep(0.5)
+    time.sleep(0.5) # short pause so the API is not overloaded
 
 print("Download complete!")

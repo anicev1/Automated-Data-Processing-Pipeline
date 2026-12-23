@@ -3,21 +3,21 @@ import pandas as pd
 
 """
 Create processed_weather.csv and weather_summary.json on the terminal:
-python3 pipeline.py --input ../Cities/cities_json/
+python pipeline.py --input ../Cities/cities_json/
 """
 
 # using logging to track what the script is doing
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
-# storing the path folder
+# loads, processes and saves the weather data of all cities
 class WeatherPipeline:
     def __init__(self, input_folder):
         self.input_folder = input_folder
 
     def load_data(self):
-        data = [] # Current weather data of all cities in the folder
+        data = [] # weather data of all cities in the folder
 
-        # Open each JSON file in the folder and append the data to the list
+        # open each JSON file in the folder and add its data to the list
         try:
             for filename in os.listdir(self.input_folder):
                 if not filename.endswith(".json"):
@@ -38,7 +38,7 @@ class WeatherPipeline:
             return []
 
     def process_data(self, data):
-        df = pd.json_normalize(data) # transforms JSON data into a 2D pandas DataFrame
+        df = pd.json_normalize(data) # turns the nested JSON into a flat table
 
         columns = [
             "location.name",
@@ -48,8 +48,8 @@ class WeatherPipeline:
             "current.condition.text",
         ]
 
-        df_filtered = df[columns] # filter JSON data with categories from columns
-        df_clean = df_filtered.rename(columns={ # rename column names from columns
+        df_filtered = df[columns] # keep only the columns above
+        df_clean = df_filtered.rename(columns={ # shorter column names
             "location.name": "city",
             "location.country": "country",
             "current.temp_c": "temperature_c",
@@ -57,11 +57,11 @@ class WeatherPipeline:
             "current.condition.text": "condition"
         })
 
-        # return the sorted values by temperature_c
+        # sort by temperature, hottest city first
         return df_clean.sort_values(by="temperature_c", ascending=False)
 
     def get_summary(self, df_sorted):
-        # using index location from pandas (iloc)
+        # df is sorted, so the first row is the hottest and the last row the coldest city
         return {
             "hottest_city": df_sorted.iloc[0]["city"],
             "coldest_city": df_sorted.iloc[-1]["city"],
@@ -73,14 +73,14 @@ class WeatherPipeline:
 
         stats = self.get_summary(df_sorted)
 
-        # create a JSON summary file with the criteria from stats
+        # create a JSON file with the summary
         with open("weather_summary.json", "w") as f:
             json.dump(stats, f, indent=4)
         logging.info("Results saved successfully")
 
 if __name__ == "__main__":
 
-    # using argparse to enable using the folder dynamically
+    # the folder is passed as an argument, e.g. --input ../Cities/cities_json/
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=str, required=True)
     args = parser.parse_args()
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     folder = args.input
     logging.info(f"Starting pipeline for folder: {folder}")
 
-    pipeline = WeatherPipeline(args.input)
+    pipeline = WeatherPipeline(folder)
     raw_data = pipeline.load_data()
 
     # stop if no data was loaded (e.g. empty or missing folder)
