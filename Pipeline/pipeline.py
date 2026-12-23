@@ -74,7 +74,7 @@ class WeatherPipeline:
         stats = self.get_summary(df_sorted)
 
         # create a JSON file with the summary
-        with open("weather_summary.json", "w") as f:
+        with open("weather_summary.json", "w", encoding="utf-8") as f:
             json.dump(stats, f, indent=4)
         logging.info("Results saved successfully")
 

@@ -26,7 +26,7 @@ os.makedirs(output_folder, exist_ok=True)
 cities = []
 with open(input_file, "r", encoding="utf-8") as file:
     for city in file:
-        cities.append(f"{city.strip().capitalize()}")
+        cities.append(city.strip().capitalize())
 
 print(f"Found {len(cities)} cities. Starting download...")
 
