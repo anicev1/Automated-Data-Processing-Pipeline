@@ -146,6 +146,7 @@ Example: `GET /cities/zurich`
 ## Design decisions
 
 - **Class instead of a script:** `WeatherPipeline` keeps the folder path and the steps (load, process, save) together. This made it easy to reuse the same class in the API.
+- **Caching:** the API loads and processes the JSON files only once and reuses the result for all later requests.
 - **No duplicated code:** the summary is calculated in one method (`get_summary()`) that is used by both the pipeline and the API.
 - **Error handling:** the download script stops with a clear message if the API key is missing, and requests have a timeout. The pipeline skips files that are not valid JSON and stops if no data was loaded.
 - **Paths relative to the script:** `download_data.py` works no matter from which folder it is started.
@@ -154,7 +155,7 @@ Example: `GET /cities/zurich`
 
 ## What I would do next
 
-- Load the data once when the API starts instead of on every request
+- Make the output folder of the pipeline configurable
 - Store the data in a database instead of JSON files
 - Add tests for `download_data.py` with a mocked API response
 - Build a small frontend that shows the data in a table
@@ -172,15 +173,48 @@ Example: `GET /cities/zurich`
 
 Official documentation I used to learn and implement the different parts:
 
-- **Weather data:** [WeatherAPI documentation](https://www.weatherapi.com/docs/)
-- **HTTP requests:** [Requests documentation](https://requests.readthedocs.io/en/latest/)
-- **Environment variables:** [python-dotenv](https://pypi.org/project/python-dotenv/)
-- **Data processing:** [pandas `json_normalize`](https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html)
-- **Command line arguments and logging:** [argparse](https://docs.python.org/3/library/argparse.html), [logging](https://docs.python.org/3/library/logging.html)
-- **API:** [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), [Testing in FastAPI](https://fastapi.tiangolo.com/tutorial/testing/)
-- **Tests:** [pytest documentation](https://docs.pytest.org/)
-- **Docker:** [Docker Get Started](https://docs.docker.com/get-started/)
-- **CI:** [GitHub Actions documentation](https://docs.github.com/en/actions)
+**Weather data and HTTP requests**
+- [WeatherAPI documentation](https://www.weatherapi.com/docs/): current weather endpoint and API key
+- [Requests quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/): `requests.get()`, `raise_for_status()` and timeouts
+- [python-dotenv](https://pypi.org/project/python-dotenv/): loading the API key from a `.env` file
+
+**Python standard library**
+- [os.path](https://docs.python.org/3/library/os.path.html): `abspath`, `dirname` and `join` for paths relative to the script
+- [sys.exit](https://docs.python.org/3/library/sys.html#sys.exit): stopping the script with an error code
+- [json](https://docs.python.org/3/library/json.html): reading and writing JSON files, `JSONDecodeError`
+- [argparse](https://docs.python.org/3/library/argparse.html): command line arguments
+- [logging](https://docs.python.org/3/library/logging.html): log messages instead of print
+- [functools.lru_cache](https://docs.python.org/3/library/functools.html#functools.lru_cache): caching the result of a function
+- [venv](https://docs.python.org/3/library/venv.html): virtual environments (including the `Scripts` folder on Windows)
+
+**pandas**
+- [json_normalize](https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html): turning nested JSON into a table
+- [DataFrame.rename](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rename.html) and [DataFrame.sort_values](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html): renaming and sorting columns
+- [DataFrame.iloc](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iloc.html): selecting the first and last row
+- [Boolean indexing](https://pandas.pydata.org/docs/user_guide/indexing.html#boolean-indexing) and [Series.str.lower](https://pandas.pydata.org/docs/reference/api/pandas.Series.str.lower.html): finding a city independent of upper/lower case
+- [DataFrame.to_dict](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_dict.html): converting the table to JSON-ready data (`orient="records"`)
+
+**FastAPI and Uvicorn**
+- [First steps](https://fastapi.tiangolo.com/tutorial/first-steps/): creating an app and running it with uvicorn
+- [Path parameters](https://fastapi.tiangolo.com/tutorial/path-params/): the endpoint `/cities/{name}`
+- [Handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/): `HTTPException` with status 404
+- [Settings and environment variables](https://fastapi.tiangolo.com/advanced/settings/): using `@lru_cache` to create something only once
+- [Testing](https://fastapi.tiangolo.com/tutorial/testing/): `TestClient`
+- [Uvicorn settings](https://www.uvicorn.org/settings/): `--host 0.0.0.0` so the API is reachable from outside the container
+
+**pytest**
+- [Getting started](https://docs.pytest.org/en/stable/getting-started.html): writing and running tests
+- [Import mechanisms and sys.path](https://docs.pytest.org/en/stable/explanation/pythonpath.html): the `pythonpath` setting in `pytest.ini`
+- [How to capture warnings](https://docs.pytest.org/en/stable/how-to/capture-warnings.html): `filterwarnings` in `pytest.ini`
+
+**Docker**
+- [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/): WSL 2 and enabling hardware virtualization in the BIOS
+- [FastAPI in containers](https://fastapi.tiangolo.com/deployment/docker/): Dockerfile for a FastAPI app, copying `requirements.txt` first for caching
+- [Dockerfile reference](https://docs.docker.com/reference/dockerfile/): `FROM`, `WORKDIR`, `COPY`, `RUN`, `EXPOSE`, `CMD`
+- [Build context and .dockerignore](https://docs.docker.com/build/concepts/context/): excluding files from the image
+
+**CI**
+- [Building and testing Python with GitHub Actions](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python): workflow with `actions/setup-python` and pytest
 
 ## About me
 

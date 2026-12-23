@@ -1,9 +1,3 @@
-import sys
-import os
-
-# add the project folder to the path, so the import works
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 from Pipeline.pipeline import WeatherPipeline
 
 def test_pipeline_initialization():

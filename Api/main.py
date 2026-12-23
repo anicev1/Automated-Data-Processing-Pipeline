@@ -1,19 +1,17 @@
-import os, sys
+import os
+from functools import lru_cache
 from fastapi import FastAPI, HTTPException
-
-# add the project folder to the path, so WeatherPipeline can be imported
-API_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_DIR = os.path.dirname(API_DIR)
-sys.path.insert(0, PROJECT_DIR)
 
 from Pipeline.pipeline import WeatherPipeline
 
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_FOLDER = os.path.join(PROJECT_DIR, "Cities", "cities_json")
 
 app = FastAPI(title="Weather API")
 pipeline = WeatherPipeline(DATA_FOLDER)
 
-# loads and processes the JSON files with the pipeline
+# loads and processes the JSON files only once, later requests use the cached result
+@lru_cache
 def get_weather_data():
     raw_data = pipeline.load_data()
     if not raw_data:
