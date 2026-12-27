@@ -120,7 +120,7 @@ Example response for `/cities/zurich`:
 - [WeatherAPI docs](https://www.weatherapi.com/docs/) and [Requests quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/)
 - [pandas json_normalize](https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html)
 - [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/), including [testing](https://fastapi.tiangolo.com/tutorial/testing/) and [settings with lru_cache](https://fastapi.tiangolo.com/advanced/settings/)
-- [Uvicorn settings](https://www.uvicorn.org/settings/) (`--host 0.0.0.0` for Docker)
+- [Uvicorn settings](https://uvicorn.dev/settings/) (`--host 0.0.0.0` for Docker)
 - [pytest import mechanisms](https://docs.pytest.org/en/stable/explanation/pythonpath.html) (`pythonpath` in `pytest.ini`)
 - [FastAPI in containers](https://fastapi.tiangolo.com/deployment/docker/) and [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
 - [Building and testing Python with GitHub Actions](https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python)
